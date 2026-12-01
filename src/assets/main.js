@@ -56,10 +56,6 @@ document.querySelectorAll('[data-integration]').forEach(scene=>{
   document.addEventListener('visibilitychange',sync);
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{rootMargin:'80px'});
   observer.observe(scene);draw(false);sync();
-  window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);observer.disconnect();receivers.forEach(clearTimeout);},{once:true});
+  window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);raf=0;previous=0;receivers.forEach(clearTimeout);});
+  window.addEventListener('pageshow',sync);
 });
-
-// Pause ambient motion while the page is hidden. CSS handles reduced motion.
-const syncAmbient=()=>document.body.classList.toggle('motion-suspended',document.hidden);
-document.addEventListener('visibilitychange',syncAmbient);
-syncAmbient();
